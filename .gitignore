@@ -1,0 +1,22 @@
+# Terraform working files and state (state is kept in GCS, never in git)
+.terraform/
+*.tfstate
+*.tfstate.*
+.terraform.tfstate.lock.info
+crash.log
+crash.*.log
+*.tfplan
+
+# local settings that hold project-specific values
+terraform.tfvars
+*.auto.tfvars
+backend.hcl
+override.tf
+override.tf.json
+*_override.tf
+
+# credentials must never be committed
+*.json
+!.github/**/*.json
+
+.DS_Store
