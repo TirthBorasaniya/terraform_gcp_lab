@@ -1,0 +1,52 @@
+name: Terraform
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  TF_VERSION: "1.9.8"
+  TF_IN_AUTOMATION: "true"
+
+# Everything here runs without GCP credentials: the Google provider is mocked in the tests,
+# and the backend is skipped with -backend=false.
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+
+      - uses: terraform-linters/setup-tflint@v4
+
+      - name: Format
+        run: terraform fmt -check -recursive -diff
+
+      - name: Init (no backend)
+        run: |
+          terraform init -backend=false -input=false
+          terraform -chdir=bootstrap init -input=false
+
+      - name: Validate
+        run: |
+          terraform validate
+          terraform -chdir=bootstrap validate
+
+      - name: Lint
+        run: |
+          tflint --init
+          tflint --recursive --format compact
+
+      - name: Tests with a mocked Google provider
+        run: |
+          terraform test -verbose
+          terraform -chdir=bootstrap test -verbose
+
+      - name: Shell scripts
+        run: shellcheck scripts/*.sh
