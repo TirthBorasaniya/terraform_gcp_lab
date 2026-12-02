@@ -1,0 +1,36 @@
+#!/bin/bash
+# Runs at every boot: writes a heartbeat JSON object to the lab bucket. The VM has no external
+# IP; the upload reaches Cloud Storage through Private Google Access, authenticated as the VM's
+# service account, which may only create objects in this bucket.
+set -euo pipefail
+
+METADATA="http://metadata.google.internal/computeMetadata/v1"
+HEADER="Metadata-Flavor: Google"
+
+HOST=$(hostname)
+ZONE=$(curl -sf -H "$HEADER" "$METADATA/instance/zone" | awk -F/ '{print $NF}')
+MACHINE=$(curl -sf -H "$HEADER" "$METADATA/instance/machine-type" | awk -F/ '{print $NF}')
+NOW=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+STAMP=$(date -u +%Y%m%dT%H%M%SZ)
+TOKEN=$(curl -sf -H "$HEADER" "$METADATA/instance/service-accounts/default/token" \
+  | python3 -c 'import json, sys; print(json.load(sys.stdin)["access_token"])')
+
+BODY=$(printf '{"host": "%s", "zone": "%s", "machine_type": "%s", "environment": "%s", "written_at": "%s", "managed_by": "terraform"}' \
+  "$HOST" "$ZONE" "$MACHINE" "${environment}" "$NOW")
+OBJECT="${heartbeat_prefix}$HOST-$STAMP.json"
+
+for attempt in 1 2 3 4 5; do
+  if curl -sf -X POST \
+      -H "Authorization: Bearer $TOKEN" \
+      -H "Content-Type: application/json" \
+      --data "$BODY" \
+      "https://storage.googleapis.com/upload/storage/v1/b/${bucket_name}/o?uploadType=media&name=$OBJECT" \
+      > /dev/null; then
+    echo "heartbeat written to gs://${bucket_name}/$OBJECT"
+    exit 0
+  fi
+  echo "upload attempt $attempt failed, retrying"
+  sleep $((attempt * 10))
+done
+echo "heartbeat upload failed after 5 attempts" >&2
+exit 1

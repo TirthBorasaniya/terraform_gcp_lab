@@ -1,0 +1,9 @@
+# Copy to terraform.tfvars and set your project ID. terraform.tfvars is not committed.
+project_id  = "your-project-id"
+region      = "us-central1"
+zone        = "us-central1-a"
+environment = "dev"
+
+# Optional
+# extra_labels = { owner = "your-name" }
+# o_allow_iap_ssh = true
