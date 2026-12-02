@@ -1,0 +1,3 @@
+# Copy to bootstrap/terraform.tfvars and set your project ID.
+project_id = "your-project-id"
+region     = "us-central1"

@@ -1,0 +1,4 @@
+# Copy to backend.hcl after running the bootstrap stack; "terraform output -raw backend_config"
+# in bootstrap/ prints these lines. backend.hcl is not committed.
+bucket = "your-project-id-tfstate-abc123"
+prefix = "terraform-lab/state"
