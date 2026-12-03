@@ -12,7 +12,9 @@ check() {
     echo "CLEAN     $description"
   else
     echo "LEFTOVER  $description:"
-    echo "$output" | sed 's/^/          /'
+    while IFS= read -r line; do
+      echo "          $line"
+    done <<< "$output"
     LEFTOVERS=$((LEFTOVERS + 1))
   fi
 }

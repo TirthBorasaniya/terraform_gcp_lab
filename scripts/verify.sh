@@ -11,6 +11,15 @@ FAILURES=0
 pass() { echo "PASS  $1"; }
 fail() { echo "FAIL  $1"; FAILURES=$((FAILURES + 1)); }
 
+# expect DESCRIPTION ACTUAL EXPECTED: pass when ACTUAL equals EXPECTED
+expect() {
+  if [[ "$2" == "$3" ]]; then
+    pass "$1"
+  else
+    fail "$1 (expected '$3', got '$2')"
+  fi
+}
+
 PROJECT=$(gcloud config get-value project 2>/dev/null)
 VM=$(terraform output -raw vm_name)
 ZONE=$(terraform output -raw vm_zone)
@@ -20,27 +29,27 @@ SA=$(terraform output -raw vm_service_account)
 echo "project $PROJECT, vm $VM ($ZONE), bucket $BUCKET"
 
 STATUS=$(gcloud compute instances describe "$VM" --zone "$ZONE" --format='value(status)')
-[[ "$STATUS" == "RUNNING" ]] && pass "VM is running" || fail "VM status is $STATUS"
+expect "VM is running" "$STATUS" "RUNNING"
 
 MACHINE=$(gcloud compute instances describe "$VM" --zone "$ZONE" --format='value(machineType.basename())')
-[[ "$MACHINE" == "e2-micro" ]] && pass "VM is e2-micro (free tier)" || fail "VM machine type is $MACHINE"
+expect "VM is e2-micro (free tier)" "$MACHINE" "e2-micro"
 
 EXTERNAL=$(gcloud compute instances describe "$VM" --zone "$ZONE" \
   --format='value(networkInterfaces[0].accessConfigs[0].natIP)')
-[[ -z "$EXTERNAL" ]] && pass "VM has no external IP" || fail "VM has external IP $EXTERNAL"
+expect "VM has no external IP" "$EXTERNAL" ""
 
 SECURE_BOOT=$(gcloud compute instances describe "$VM" --zone "$ZONE" \
   --format='value(shieldedInstanceConfig.enableSecureBoot)')
-[[ "$SECURE_BOOT" == "True" ]] && pass "Shielded VM secure boot is on" || fail "secure boot is $SECURE_BOOT"
+expect "Shielded VM secure boot is on" "$SECURE_BOOT" "True"
 
 VM_SA=$(gcloud compute instances describe "$VM" --zone "$ZONE" --format='value(serviceAccounts[0].email)')
-[[ "$VM_SA" == "$SA" ]] && pass "VM runs as $SA" || fail "VM runs as $VM_SA"
+expect "VM runs as its dedicated service account" "$VM_SA" "$SA"
 
 PAP=$(gcloud storage buckets describe "gs://$BUCKET" --format='value(public_access_prevention)')
-[[ "$PAP" == "enforced" ]] && pass "bucket blocks public access" || fail "public access prevention is $PAP"
+expect "bucket blocks public access" "$PAP" "enforced"
 
 UBLA=$(gcloud storage buckets describe "gs://$BUCKET" --format='value(uniform_bucket_level_access)')
-[[ "$UBLA" == "True" ]] && pass "bucket uses uniform access" || fail "uniform access is $UBLA"
+expect "bucket uses uniform access" "$UBLA" "True"
 
 echo "waiting up to ${HEARTBEAT_WAIT_SECONDS}s for the VM's heartbeat"
 WAITED=0
