@@ -263,13 +263,19 @@ terraform -chdir=bootstrap destroy
 
 ## Results
 
-Deployment screenshots are added after the lab is deployed:
+Screenshots from deploying the lab to GCP project tirth-mlops-labs:
 
 1. `terraform test` passing: `docs/screenshots/01_tests.png`
 2. `terraform apply` outputs: `docs/screenshots/02_apply.png`
 3. `scripts/verify.sh` with all checks passing: `docs/screenshots/03_verify.png`
 4. The cost guardrail rejecting a paid machine type: `docs/screenshots/04_guardrail.png`
 5. `scripts/check_clean.sh` after teardown: `docs/screenshots/05_clean.png`
+
+![terraform test](docs/screenshots/01_tests.png)
+![terraform apply](docs/screenshots/02_apply.png)
+![verify.sh](docs/screenshots/03_verify.png)
+![Cost guardrail](docs/screenshots/04_guardrail.png)
+![check_clean.sh](docs/screenshots/05_clean.png)
 
 ## Project structure
 

@@ -19,8 +19,8 @@ check() {
   fi
 }
 
-check "VM instances" "$(gcloud compute instances list --filter="$LAB_LABEL" --format='value(name)')"
-check "disks" "$(gcloud compute disks list --filter="$LAB_LABEL" --format='value(name)')"
+check "VM instances" "$(gcloud compute instances list --filter="$LAB_LABEL" --verbosity=error --format='value(name)')"
+check "disks" "$(gcloud compute disks list --filter="$LAB_LABEL" --verbosity=error --format='value(name)')"
 check "VPC networks" "$(gcloud compute networks list --filter='name~^tf-lab-' --format='value(name)')"
 check "firewall rules" "$(gcloud compute firewall-rules list --filter='name~^tf-lab-' --format='value(name)')"
 check "buckets" "$(gcloud storage buckets list --format='value(name)' | grep -E -- '-(tf-lab-|tfstate-)' || true)"
