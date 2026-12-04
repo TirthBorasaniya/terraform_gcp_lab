@@ -109,7 +109,7 @@ Everything stays within the GCP free tier when used as described: one `e2-micro`
 
 | Software | Version | How to get it |
 | --- | --- | --- |
-| Terraform | **1.7 or newer** (tested with 1.9.8); 1.7 is needed for mocked providers in tests | macOS: `brew tap hashicorp/tap && brew install hashicorp/tap/terraform`; others: https://developer.hashicorp.com/terraform/install |
+| Terraform | **1.7 or newer** (tested with 1.17.3 locally and 1.9.8 in CI); 1.7 is needed for mocked providers in tests | macOS: `brew tap hashicorp/tap && brew install hashicorp/tap/terraform`; others: https://developer.hashicorp.com/terraform/install |
 | TFLint | Any recent version (optional, for linting locally) | macOS: `brew install tflint`; others: https://github.com/terraform-linters/tflint |
 | Google Cloud CLI | Any recent version (only for deploying) | https://cloud.google.com/sdk/docs/install |
 | GCP project | With billing enabled (only for deploying) | https://console.cloud.google.com |
@@ -221,7 +221,7 @@ PASS  VM is running
 PASS  VM is e2-micro (free tier)
 PASS  VM has no external IP
 PASS  Shielded VM secure boot is on
-PASS  VM runs as tf-lab-dev-vm@your-project.iam.gserviceaccount.com
+PASS  VM runs as its dedicated service account
 PASS  bucket blocks public access
 PASS  bucket uses uniform access
 PASS  heartbeat found: gs://.../heartbeat/tf-lab-dev-vm-20261129T150000Z.json
